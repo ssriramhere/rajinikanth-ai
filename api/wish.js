@@ -8,11 +8,11 @@ import { kv } from '@vercel/kv';
  * GET  /api/wish?n=37                               -> { success, wish }
  *
  * KV keys
- *   wish:2026:count            total wishes (incr)
- *   wish:2026:w:{n}            wish object
- *   wish:2026:recent           list of recent public wish numbers (newest first, max 50)
- *   wish:2026:cities           sorted set city -> wishes
- *   wish:2026:review           list of wish numbers with custom text (kept off the public wall until reviewed)
+  *   wish:76:count            total wishes (incr)
+  *   wish:76:w:{n}            wish object
+  *   wish:76:recent           list of recent public wish numbers (newest first, max 50)
+  *   wish:76:cities           sorted set city -> wishes
+  *   wish:76:review           list of wish numbers with custom text (kept off the public wall until reviewed)
  *   wish:rl:{ip}               per-IP rate limit counter (1 hour)
  */
 
@@ -26,7 +26,7 @@ export const WISH_LINES = [
     'இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!'
 ];
 
-const PREFIX = 'wish:2026';
+const PREFIX = 'wish:76'; // fresh start 11 Dec 2026; earlier test wishes remain under wish:2026:*
 const MAX_PER_IP_PER_HOUR = 5;
 
 // Small blocklist for names, cities and custom wishes. Custom wishes also go to manual review before print.
