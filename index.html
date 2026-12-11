@@ -9,16 +9,16 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Rajinikanth.ai">
     <meta property="og:url" content="https://rajinikanth.ai/">
-    <meta property="og:title" content="Rajinikanth.ai - 51 Years of Cinema | Jailer 2 in theatres">
-    <meta property="og:description" content="A fan tribute to Superstar Rajinikanth: 170+ films, an interactive timeline, trivia and dialogue cards. 1975-2026.">
-    <meta property="og:image" content="https://rajinikanth.ai/images/og-jailer2.jpg">
+    <meta property="og:title" content="Happy 76th Birthday Thalaivar | Put your wish in the Birthday Book">
+    <meta property="og:description" content="Every wish goes into the 76th Birthday Book, printed and sent to Superstar Rajinikanth. Add yours before 13 Dec and get your own Status card.">
+    <meta property="og:image" content="https://rajinikanth.ai/images/og-birthday-76.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Jailer 2 poster beside the text: Rajinikanth.ai, 51 years of cinema, 1975-2026">
+    <meta property="og:image:alt" content="Happy 76th Birthday Thalaivar. Put your wish in the 76th Birthday Book at rajinikanth.ai">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Rajinikanth.ai - 51 Years of Cinema | Jailer 2 in theatres">
-    <meta name="twitter:description" content="A fan tribute to Superstar Rajinikanth: 170+ films, an interactive timeline, trivia and dialogue cards.">
-    <meta name="twitter:image" content="https://rajinikanth.ai/images/og-jailer2.jpg">
+    <meta name="twitter:title" content="Happy 76th Birthday Thalaivar | Put your wish in the Birthday Book">
+    <meta name="twitter:description" content="Every wish goes into the 76th Birthday Book, printed and sent to Superstar Rajinikanth. Add yours before 13 Dec and get your own Status card.">
+    <meta name="twitter:image" content="https://rajinikanth.ai/images/og-birthday-76.jpg">
     
     <!-- React and Babel -->
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -34,7 +34,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=Righteous&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;600;700;900&family=Playfair+Display:wght@400;500;600;700;800;900&family=Righteous&family=Noto+Sans+Tamil:wght@600;800&display=swap" rel="stylesheet">
     
     <style>
         :root {
@@ -1449,6 +1449,308 @@
         // Countdown until 00:00 IST, Oct 15 2026; "Now in theatres" after.
         // =============================================
         const JAILER2_RELEASE_UTC = Date.UTC(2026, 9, 14, 18, 30, 0); // = 2026-10-15 00:00 IST
+        // =============================================
+        // 76TH BIRTHDAY BOOK — WISH THALAIVAR (12 Dec 2026)
+        // =============================================
+        const BDAY_CLOSES_AT = Date.parse('2026-12-13T00:30:00Z'); // 13 Dec 2026, 6:00 AM IST
+        const BDAY_SHOW_COUNT_FROM = 1000; // below this, the page talks about "early wishers" instead of a raw total
+        const BDAY_LINES = [
+            'Still the one and only Superstar. Happy birthday Thalaiva!',
+            'Style-u, mass-u, 76 years young!',
+            'Oru thadava sonna... 100 years vaazhga!',
+            'இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!'
+        ];
+        const BDAY_GOLD = '#FFD700';
+        const BDAY_GREY = '#9ca3af';
+        const BDAY_LINE = '#374151';
+
+        const bdayWishNumberFromPath = () => {
+            const m = window.location.pathname.match(/^\/w\/(?:.*-)?(\d+)\/?$/);
+            return m ? m[1] : null;
+        };
+
+        const BirthdayStatusCard = ({ wish, photo }) => {
+            const early = wish.n < BDAY_SHOW_COUNT_FROM;
+            return (
+                <div id="bday-status-card" style={{
+                    width: 1080, height: 1920, boxSizing: 'border-box', position: 'relative', overflow: 'hidden',
+                    background: 'radial-gradient(ellipse at 50% 30%, #8b0000 0%, #1a0000 45%, #0a0a0a 80%)',
+                    color: '#f5f5f5', fontFamily: "'Playfair Display', serif",
+                    display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '110px 80px 80px'
+                }}>
+                    <div style={{ position: 'absolute', top: 300, left: 0, right: 0, textAlign: 'center', fontFamily: "'Bebas Neue', sans-serif", fontSize: 800, lineHeight: 1, color: BDAY_GOLD, opacity: 0.08 }}>76</div>
+                    <div style={{ fontSize: 34, letterSpacing: 12, color: BDAY_GREY }}>12 · 12 · 2026</div>
+                    <div style={{ fontFamily: "'Noto Sans Tamil', sans-serif", fontWeight: 800, fontSize: 58, color: BDAY_GOLD, marginTop: 40, textAlign: 'center', lineHeight: 1.4 }}>
+                        இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!
+                    </div>
+                    {photo ? (
+                        <img src={photo} alt="" style={{ width: 480, height: 480, borderRadius: '50%', objectFit: 'cover', marginTop: 70, border: `10px solid ${BDAY_GOLD}` }} />
+                    ) : (
+                        <div style={{ width: 480, height: 480, borderRadius: '50%', marginTop: 70, border: `10px solid ${BDAY_GOLD}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Bebas Neue', sans-serif", fontSize: 260, color: BDAY_GOLD, background: '#1a1a1a' }}>
+                            {(wish.name || '?').trim().charAt(0).toUpperCase()}
+                        </div>
+                    )}
+                    <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 110, marginTop: 60, textAlign: 'center', lineHeight: 1, letterSpacing: 2 }}>
+                        {wish.name.toUpperCase()} WISHES<br />THALAIVAR
+                    </div>
+                    <div style={{ fontSize: 52, marginTop: 40, textAlign: 'center', lineHeight: 1.35, maxWidth: 900 }}>
+                        "{wish.text}"
+                    </div>
+                    <div style={{ marginTop: 'auto', width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: `3px solid ${BDAY_LINE}`, paddingTop: 40 }}>
+                        <div>
+                            <div style={{ fontSize: 30, letterSpacing: 5, color: BDAY_GREY }}>IN THE 76TH BIRTHDAY BOOK</div>
+                            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 78, color: BDAY_GOLD, lineHeight: 1, marginTop: 12 }}>
+                                {early ? 'EARLY WISHER' : 'WISH'} #{wish.n.toLocaleString('en-IN')}
+                            </div>
+                            <div style={{ fontSize: 34, color: BDAY_GREY, marginTop: 8 }}>from {wish.city}</div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                            <div style={{ fontSize: 34, color: BDAY_GREY }}>Add yours by 13 Dec</div>
+                            <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 64, color: '#f5f5f5', letterSpacing: 2 }}>RAJINIKANTH.AI</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const BirthdayTakeover = () => {
+            const [name, setName] = useState('');
+            const [city, setCity] = useState('');
+            const [lineId, setLineId] = useState(0);
+            const [custom, setCustom] = useState('');
+            const [photo, setPhoto] = useState(null);
+            const [status, setStatus] = useState('idle'); // idle | sending | making | done
+            const [error, setError] = useState('');
+            const [wish, setWish] = useState(null);
+            const [cardUrl, setCardUrl] = useState(null);
+            const [cardFile, setCardFile] = useState(null);
+            const [stats, setStats] = useState({ count: 0, recent: [], cities: [], open: Date.now() < BDAY_CLOSES_AT });
+            const [referral, setReferral] = useState(null);
+            const formRef = useRef(null);
+
+            const loadStats = async () => {
+                try {
+                    const r = await fetch('/api/wish');
+                    const d = await r.json();
+                    if (d.success) setStats(d);
+                } catch (e) { console.error('Wish stats failed', e); }
+            };
+
+            useEffect(() => {
+                loadStats();
+                const t = setInterval(loadStats, 30000);
+                const n = bdayWishNumberFromPath();
+                if (n) {
+                    fetch(`/api/wish?n=${n}`).then((r) => r.json()).then((d) => { if (d.success) setReferral(d.wish); }).catch(() => {});
+                }
+                return () => clearInterval(t);
+            }, []);
+
+            const onPhoto = (e) => {
+                const f = e.target.files && e.target.files[0];
+                if (!f) return;
+                const reader = new FileReader();
+                reader.onload = () => setPhoto(reader.result);
+                reader.readAsDataURL(f);
+            };
+
+            const makeCard = async () => {
+                setStatus('making');
+                try {
+                    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                    await new Promise((r) => setTimeout(r, 150));
+                    const el = document.getElementById('bday-status-card');
+                    const canvas = await html2canvas(el, { scale: 1, backgroundColor: '#0a0a0a', logging: false, useCORS: true, width: 1080, height: 1920 });
+                    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
+                    setCardFile(new File([blob], 'thalaivar-76-wish.jpg', { type: 'image/jpeg' }));
+                    setCardUrl(URL.createObjectURL(blob));
+                } catch (e) {
+                    console.error('Card failed', e);
+                }
+                setStatus('done');
+            };
+
+            const submit = async (e) => {
+                e.preventDefault();
+                setError('');
+                if (!name.trim() || !city.trim()) { setError('Please add your name and city.'); return; }
+                if (lineId === -1 && custom.trim().length < 3) { setError('Please write your wish.'); return; }
+                setStatus('sending');
+                try {
+                    const r = await fetch('/api/wish', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, city, lineId, custom })
+                    });
+                    const d = await r.json();
+                    if (!d.success) { setError(d.error || 'Something went wrong.'); setStatus('idle'); return; }
+                    setWish(d.wish);
+                    loadStats();
+                } catch (err) {
+                    setError('Network problem. Please try again.');
+                    setStatus('idle');
+                }
+            };
+
+            useEffect(() => { if (wish && !cardUrl) makeCard(); }, [wish]);
+
+            const wishLink = wish ? `https://rajinikanth.ai/w/${wish.slug}` : 'https://rajinikanth.ai';
+            const shareText = wish
+                ? `I just put my birthday wish for Thalaivar in the 76th Birthday Book (wish #${wish.n}). It gets printed and sent to him. Add yours before 13 Dec: ${wishLink} #HBDSuperstarRajinikanth`
+                : '';
+
+            const shareCard = async () => {
+                if (cardFile && navigator.canShare && navigator.canShare({ files: [cardFile] })) {
+                    try { await navigator.share({ files: [cardFile], text: shareText }); return; } catch (e) { /* cancelled */ }
+                }
+                downloadCard();
+            };
+            const downloadCard = () => {
+                if (!cardUrl) return;
+                const a = document.createElement('a');
+                a.href = cardUrl; a.download = 'thalaivar-76-wish.jpg'; a.click();
+            };
+
+            const showCount = stats.count >= BDAY_SHOW_COUNT_FROM;
+            const chip = (active) => ({
+                minHeight: 44, borderRadius: 999, padding: '0 16px', fontSize: 14, cursor: 'pointer',
+                background: active ? BDAY_GOLD : 'transparent', color: active ? '#0a0a0a' : '#f5f5f5',
+                border: `1px solid ${active ? BDAY_GOLD : BDAY_LINE}`
+            });
+            const input = { height: 48, borderRadius: 10, border: `1px solid ${BDAY_LINE}`, background: '#0a0a0a', color: '#f5f5f5', padding: '0 14px', fontSize: 16, width: '100%' };
+
+            if (!stats.open) {
+                return (
+                    <section className="text-center" style={{ padding: '96px 24px', background: 'radial-gradient(ellipse at 50% 0%, #8b0000 0%, #1a0000 40%, #0a0a0a 75%)' }}>
+                        <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 64, color: BDAY_GOLD }}>THE 76TH BIRTHDAY BOOK IS CLOSED</div>
+                        <p className="text-gray-300 text-xl" style={{ marginTop: 16 }}>
+                            {showCount ? `${stats.count.toLocaleString('en-IN')} wishes are going to Thalaivar. ` : ''}Thank you for the love. We are printing it now.
+                        </p>
+                    </section>
+                );
+            }
+
+            return (
+                <section id="wish" style={{ padding: '112px 24px 64px', background: 'radial-gradient(ellipse at 50% 0%, #8b0000 0%, #1a0000 40%, #0a0a0a 75%)', color: '#f5f5f5' }}>
+                    <div className="max-w-5xl mx-auto flex flex-col items-center text-center">
+                        {referral && !wish && (
+                            <div className="w-full max-w-2xl rounded-2xl text-left" style={{ marginBottom: 32, padding: 20, background: '#1a1a1a', border: `1px solid ${BDAY_GOLD}` }}>
+                                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 32, lineHeight: 1.05 }}>
+                                    {referral.name.toUpperCase()} FROM {referral.city.toUpperCase()} WISHED THALAIVAR
+                                </div>
+                                {referral.text && <div style={{ marginTop: 8, color: BDAY_GREY }}>"{referral.text}"</div>}
+                                <div className="text-sm" style={{ marginTop: 8, color: BDAY_GREY }}>Your turn. It takes 10 seconds.</div>
+                            </div>
+                        )}
+
+                        <div style={{ fontFamily: "'Noto Sans Tamil', sans-serif", fontWeight: 800, fontSize: 'clamp(22px, 3.5vw, 32px)', color: BDAY_GOLD }}>
+                            இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!
+                        </div>
+                        <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(56px, 10vw, 128px)', lineHeight: 0.95, marginTop: 10, letterSpacing: 2 }}>
+                            HAPPY <span style={{ color: BDAY_GOLD }}>76TH</span> BIRTHDAY,<br />THALAIVAR
+                        </h1>
+                        <p className="text-lg md:text-xl max-w-2xl" style={{ marginTop: 20, color: '#d1d5db', lineHeight: 1.6 }}>
+                            Every wish goes into the 76th Birthday Book. We will print it and send it to Thalaivar. Add yours before the book closes, and get your own Status card in 10 seconds.
+                        </p>
+
+                        <div style={{ marginTop: 32 }}>
+                            {showCount ? (
+                                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 80, color: BDAY_GOLD, lineHeight: 1 }}>{stats.count.toLocaleString('en-IN')}</div>
+                            ) : (
+                                <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 44, color: BDAY_GOLD, lineHeight: 1.1 }}>BE ONE OF THE FIRST 1,000 NAMES IN THE BOOK</div>
+                            )}
+                            <div className="text-sm tracking-widest" style={{ marginTop: 8, color: BDAY_GREY }}>
+                                {showCount ? 'WISHES IN THE BOOK · ' : ''}CLOSES 13 DEC, 6 AM IST
+                            </div>
+                            {stats.cities.length >= 2 && (
+                                <div className="text-sm" style={{ marginTop: 12, color: '#d1d5db' }}>
+                                    Leading cities: {stats.cities.slice(0, 3).map((c, i) => `${i + 1}. ${c.city}`).join('   ')}
+                                </div>
+                            )}
+                        </div>
+
+                        {!wish ? (
+                            <form ref={formRef} onSubmit={submit} className="w-full max-w-3xl rounded-2xl text-left flex flex-col gap-4" style={{ marginTop: 32, padding: 24, background: '#1a1a1a', border: `1px solid ${BDAY_LINE}` }}>
+                                <div className="flex flex-wrap gap-3">
+                                    <label className="flex-1 flex flex-col gap-2 text-sm" style={{ minWidth: 200, color: BDAY_GREY }}>Your name
+                                        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={30} placeholder="Priya" style={input} />
+                                    </label>
+                                    <label className="flex-1 flex flex-col gap-2 text-sm" style={{ minWidth: 200, color: BDAY_GREY }}>City
+                                        <input value={city} onChange={(e) => setCity(e.target.value)} maxLength={30} placeholder="Chennai" style={input} />
+                                    </label>
+                                </div>
+                                <div className="text-sm" style={{ color: BDAY_GREY }}>Pick your wish</div>
+                                <div className="flex flex-wrap gap-2">
+                                    {BDAY_LINES.map((l, i) => (
+                                        <button type="button" key={i} onClick={() => setLineId(i)} style={chip(lineId === i)}>{l}</button>
+                                    ))}
+                                    <button type="button" onClick={() => setLineId(-1)} style={chip(lineId === -1)}>Write my own</button>
+                                </div>
+                                {lineId === -1 && (
+                                    <input value={custom} onChange={(e) => setCustom(e.target.value)} maxLength={120} placeholder="Your wish for Thalaivar (120 characters)" style={input} />
+                                )}
+                                <div className="flex flex-wrap gap-3 items-center">
+                                    <label className="cursor-pointer flex items-center" style={{ height: 48, borderRadius: 10, border: '1px dashed #ca8a04', padding: '0 18px', fontSize: 15 }}>
+                                        {photo ? 'Selfie added ✓' : 'Add your selfie (optional)'}
+                                        <input type="file" accept="image/*" onChange={onPhoto} className="hidden" />
+                                    </label>
+                                    <button type="submit" disabled={status !== 'idle'} style={{ flex: '1 1 240px', height: 56, borderRadius: 12, border: 0, background: BDAY_GOLD, color: '#0a0a0a', fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 1, opacity: status === 'idle' ? 1 : 0.6 }}>
+                                        {status === 'sending' ? 'ADDING YOUR WISH...' : 'PUT MY WISH IN THE BOOK'}
+                                    </button>
+                                </div>
+                                {error && <div className="text-sm" style={{ color: '#fca5a5' }}>{error}</div>}
+                                <div className="text-xs" style={{ color: BDAY_GREY }}>
+                                    Your name, city and wish appear on the public wall and in the printed and online book. Your photo is only used for your Status card and never leaves your phone. Custom wishes are reviewed before printing.
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="w-full max-w-3xl rounded-2xl flex flex-col md:flex-row gap-6 items-center" style={{ marginTop: 32, padding: 24, background: '#1a1a1a', border: `1px solid ${BDAY_GOLD}` }}>
+                                <div style={{ width: 216, height: 384, flex: '0 0 auto', borderRadius: 12, overflow: 'hidden', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    {cardUrl ? <img src={cardUrl} alt="Your birthday Status card" style={{ width: '100%', height: '100%' }} /> : <span style={{ color: BDAY_GREY }}>Making your card...</span>}
+                                </div>
+                                <div className="flex-1 text-left flex flex-col gap-3">
+                                    <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 40, color: BDAY_GOLD, lineHeight: 1 }}>
+                                        YOU'RE IN THE BOOK, {wish.name.toUpperCase()}!
+                                    </div>
+                                    <div style={{ color: '#d1d5db' }}>
+                                        {wish.n < BDAY_SHOW_COUNT_FROM ? `Early wisher #${wish.n}.` : `Wish #${wish.n.toLocaleString('en-IN')}.`} Post your card to your Status and get your friends in too.
+                                    </div>
+                                    <button onClick={shareCard} disabled={!cardUrl} style={{ height: 52, borderRadius: 12, border: 0, background: BDAY_GOLD, color: '#0a0a0a', fontFamily: "'Bebas Neue', sans-serif", fontSize: 24 }}>
+                                        SHARE MY STATUS CARD
+                                    </button>
+                                    <div className="flex flex-wrap gap-2">
+                                        <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center" style={{ flex: '1 1 140px', height: 48, padding: '0 12px', textAlign: 'center', borderRadius: 10, border: `1px solid ${BDAY_LINE}`, color: '#f5f5f5' }}>Send link on WhatsApp</a>
+                                        <a href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center" style={{ flex: '1 1 140px', height: 48, padding: '0 12px', textAlign: 'center', borderRadius: 10, border: `1px solid ${BDAY_LINE}`, color: '#f5f5f5' }}>Post on X</a>
+                                        <button onClick={downloadCard} disabled={!cardUrl} style={{ flex: '1 1 140px', height: 48, borderRadius: 10, border: `1px solid ${BDAY_LINE}`, background: 'transparent', color: '#f5f5f5' }}>Download card</button>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {stats.recent.length > 0 && (
+                            <div className="w-full text-left" style={{ marginTop: 40 }}>
+                                <div className="text-sm tracking-widest" style={{ marginBottom: 12, color: BDAY_GREY }}>JUST ADDED TO THE BOOK</div>
+                                <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
+                                    {stats.recent.slice(0, 8).map((w) => (
+                                        <div key={w.n} className="rounded-xl" style={{ padding: 16, background: '#1a1a1a', border: `1px solid ${BDAY_LINE}` }}>
+                                            <div style={{ color: '#f5f5f5' }}>{w.text}</div>
+                                            <div className="text-xs" style={{ marginTop: 8, color: BDAY_GREY }}>{w.name} · {w.city}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {wish && (
+                        <div style={{ position: 'fixed', left: -20000, top: 0 }} aria-hidden="true">
+                            <BirthdayStatusCard wish={wish} photo={photo} />
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
         const Jailer2Banner = ({ onClick }) => {
             const [now, setNow] = useState(Date.now());
             useEffect(() => {
@@ -3378,6 +3680,12 @@
                                 </div>
                                 <div className="flex gap-4 md:gap-6 overflow-x-auto">
                                     <button 
+                                        onClick={() => { const w = document.getElementById('wish'); if (w) w.scrollIntoView({ behavior: 'smooth' }); }}
+                                        className="text-sm text-yellow-400 hover:text-yellow-300 transition-colors uppercase tracking-wider whitespace-nowrap font-bold"
+                                    >
+                                        Wish Thalaivar
+                                    </button>
+                                    <button 
                                         onClick={() => scrollToSection(heroRef, 'home')}
                                         className="text-sm hover:text-yellow-400 transition-colors uppercase tracking-wider whitespace-nowrap"
                                     >
@@ -3428,6 +3736,8 @@
                         </div>
                     </nav>
                     
+                    <BirthdayTakeover />
+
                     <section ref={heroRef} className="min-h-screen hero-with-bg flex items-center justify-center relative overflow-hidden">
                         <div className="absolute inset-0 hero-overlay"></div>
                         <div className="absolute inset-0 film-strip opacity-10"></div>
@@ -3474,7 +3784,7 @@
                             
                             <div className="text-gray-400 text-lg">
                                 <div className="mb-2">🎬 170+ Films | 🏆 Padma Vibhushan | 🌏 Global Icon</div>
-                                <div className="text-yellow-400 font-bold">Happy Birthday, Thalaivaa! | December 12, 2025</div>
+                                <div className="text-yellow-400 font-bold">Happy Birthday, Thalaivaa! | December 12, 2026</div>
                             </div>
                         </div>
                         
