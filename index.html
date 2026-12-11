@@ -1484,9 +1484,9 @@
                         இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!
                     </div>
                     {photo ? (
-                        <img src={photo} alt="" style={{ width: 480, height: 480, borderRadius: '50%', objectFit: 'cover', marginTop: 70, border: `10px solid ${BDAY_GOLD}` }} />
+                        <img src={photo} alt="" style={{ position: 'relative', zIndex: 1, width: 480, height: 480, borderRadius: '50%', objectFit: 'cover', marginTop: 70, border: `10px solid ${BDAY_GOLD}` }} />
                     ) : (
-                        <div style={{ width: 480, height: 480, borderRadius: '50%', marginTop: 70, border: `10px solid ${BDAY_GOLD}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Bebas Neue', sans-serif", fontSize: 260, color: BDAY_GOLD, background: '#1a1a1a' }}>
+                        <div style={{ position: 'relative', zIndex: 1, width: 480, height: 480, borderRadius: '50%', marginTop: 70, border: `10px solid ${BDAY_GOLD}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Bebas Neue', sans-serif", fontSize: 260, color: BDAY_GOLD, background: '#1a1a1a' }}>
                             {(wish.name || '?').trim().charAt(0).toUpperCase()}
                         </div>
                     )}
@@ -1549,9 +1549,28 @@
             const onPhoto = (e) => {
                 const f = e.target.files && e.target.files[0];
                 if (!f) return;
-                const reader = new FileReader();
-                reader.onload = () => setPhoto(reader.result);
-                reader.readAsDataURL(f);
+                // Phone selfies are tall (3:4 or 9:16) and html2canvas ignores object-fit,
+                // so the photo gets squashed into the circle. Crop it to a square here first,
+                // keeping the upper-middle part of the frame where the face usually is.
+                const url = URL.createObjectURL(f);
+                const img = new Image();
+                img.onload = () => {
+                    const w = img.naturalWidth, h = img.naturalHeight;
+                    const side = Math.min(w, h);
+                    const sx = (w - side) / 2;
+                    const sy = h > w ? (h - side) * 0.3 : 0;
+                    const out = Math.min(side, 960);
+                    const c = document.createElement('canvas');
+                    c.width = out; c.height = out;
+                    const ctx = c.getContext('2d');
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
+                    setPhoto(c.toDataURL('image/jpeg', 0.9));
+                    URL.revokeObjectURL(url);
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); setError('Could not read that photo. Try another one.'); };
+                img.src = url;
+                e.target.value = '';
             };
 
             const makeCard = async () => {
@@ -1647,7 +1666,7 @@
                             இனிய பிறந்தநாள் வாழ்த்துகள் தலைவா!
                         </div>
                         <h1 style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(56px, 10vw, 128px)', lineHeight: 0.95, marginTop: 10, letterSpacing: 2 }}>
-                            HAPPY <span style={{ color: BDAY_GOLD }}>76TH</span> BIRTHDAY,<br />THALAIVAR
+                            HAPPY <span style={{ color: BDAY_GOLD }}>76TH</span> BIRTHDAY,<br />THALAIVA!
                         </h1>
                         <p className="text-lg md:text-xl max-w-2xl" style={{ marginTop: 20, color: '#d1d5db', lineHeight: 1.6 }}>
                             Every wish goes into the 76th Birthday Book. We will print it and send it to Thalaivar. Add yours before the book closes, and get your own Status card in 10 seconds.
