@@ -29,24 +29,47 @@ export const WISH_LINES = [
 const PREFIX = 'wish:76'; // fresh start 11 Dec 2026; earlier test wishes remain under wish:2026:*
 const MAX_PER_IP_PER_HOUR = 5;
 
-// Small blocklist for names, cities and custom wishes. Custom wishes also go to manual review before print.
-const BLOCKED = [
-    'fuck', 'shit', 'bitch', 'bastard', 'asshole', 'pussy', 'cunt', 'slut', 'whore', 'porn',
-    'otha', 'oombu', 'punda', 'pundai', 'thevdiya', 'thevidiya', 'koothi', 'baadu', 'loosu koo',
-    'madarchod', 'behenchod', 'bhenchod', 'chutiya', 'gandu', 'randi',
-    'http', 'www.', '.com'
+// Profanity filter for names, cities and custom wishes. Custom wishes also go to manual review before print.
+// WORDS match as whole words (so "Essex" or "Scunthorpe" are fine); STRINGS match anywhere, even when the
+// writer hides them with spaces, dots or digits ("f.u.c.k", "b1tch", "p u n d a i").
+const WORDS = [
+    'ass', 'arse', 'shit', 'fuk', 'asshole', 'cunt', 'dick', 'cock', 'slut', 'sex', 'sexy', 'nude', 'boobs', 'tits',
+    'otha', 'oombu', 'omba', 'koothi', 'sunni', 'baadu', 'gommala', 'loosu', 'naaye', 'paradesi',
+    'gandu', 'randi', 'lavda', 'lauda', 'chod', 'kutta', 'kamina', 'saala',
+    'nigger', 'nigga', 'faggot'
 ];
+const STRINGS = [
+    'fuck', 'shithead', 'bullshit', 'bitch', 'bastard', 'pussy', 'whore', 'porn', 'xxx', 'motherf', 'dickhead',
+    'pundai', 'punda', 'thevdiya', 'thevidiya', 'thevadiya', 'oththa', 'ommala',
+    'madarchod', 'maderchod', 'behenchod', 'bhenchod', 'benchod', 'chutiya', 'chutiye', 'bhosdi',
+    'http', 'www', 'dotcom',
+    // Tamil script
+    'புண்டை', 'தேவடியா', 'தேவிடியா', 'ஓத்த', 'ஓம்பு', 'சுன்னி', 'கூதி', 'ஒம்மால',
+    // Devanagari
+    'मादरचोद', 'बहनचोद', 'भेनचोद', 'चूतिया', 'भोसडी', 'रंडी'
+];
+const LEET = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '8': 'b', '@': 'a', '$': 's', '!': 'i' };
+
+const isBlocked = (s) => {
+    const lower = s.toLowerCase().normalize('NFC');
+    const leet = lower.replace(/[0134578@$!]/g, (c) => LEET[c]);
+    // whole words, with punctuation turned into spaces
+    const words = new Set(leet.split(/[^a-z\u0B80-\u0BFF\u0900-\u097F]+/).filter(Boolean));
+    if (WORDS.some((w) => words.has(w))) return true;
+    // everything squashed together, repeated letters collapsed ("fuuuck" -> "fuck")
+    const squashed = leet.replace(/[^a-z\u0B80-\u0BFF\u0900-\u097F]/g, '');
+    const collapsed = squashed.replace(/(.)\1+/g, '$1');
+    return STRINGS.some((w) => {
+        const cw = w.replace(/(.)\1+/g, '$1');
+        return squashed.includes(w) || (cw.length >= 3 && collapsed.includes(cw));
+    });
+};
 
 const clean = (s, max) => String(s ?? '')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);
-
-const isBlocked = (s) => {
-    const t = s.toLowerCase().replace(/[^a-z஀-௿. ]/g, '');
-    return BLOCKED.some((w) => t.includes(w));
-};
 
 const titleCase = (s) => s.replace(/\b([a-z])/g, (m) => m.toUpperCase());
 

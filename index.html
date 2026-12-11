@@ -1469,6 +1469,36 @@
             return m ? m[1] : null;
         };
 
+        // Selfie safety check: runs NSFW.js in the fan's own browser, so the photo still never leaves the phone.
+        // Loaded only when someone adds a photo (~6 MB from jsDelivr), then cached for the session.
+        let bdayNsfwModel = null;
+        const bdayLoadScript = (src) => new Promise((resolve, reject) => {
+            const el = document.createElement('script');
+            el.src = src; el.async = true; el.onload = resolve; el.onerror = reject;
+            document.head.appendChild(el);
+        });
+        const bdayGetNsfwModel = () => {
+            if (!bdayNsfwModel) {
+                bdayNsfwModel = (async () => {
+                    if (!window.nsfwjs) {
+                        const base = 'https://cdn.jsdelivr.net/npm/nsfwjs@4.3.0/dist';
+                        await bdayLoadScript(`${base}/models/mobilenet_v2/model.min.js`);
+                        await bdayLoadScript(`${base}/models/mobilenet_v2/group1-shard1of1.min.js`);
+                        await bdayLoadScript(`${base}/browser/nsfwjs.min.js`);
+                    }
+                    return window.nsfwjs.load();
+                })().catch((e) => { bdayNsfwModel = null; throw e; });
+            }
+            return bdayNsfwModel;
+        };
+        // Returns true when the photo looks safe for a public birthday card
+        const bdayPhotoIsSafe = async (canvas) => {
+            const model = await bdayGetNsfwModel();
+            const preds = await model.classify(canvas);
+            const p = Object.fromEntries(preds.map((x) => [x.className, x.probability]));
+            return (p.Porn || 0) < 0.5 && (p.Hentai || 0) < 0.5 && (p.Sexy || 0) < 0.85;
+        };
+
         const BirthdayStatusCard = ({ wish, photo }) => {
             const early = wish.n < BDAY_SHOW_COUNT_FROM;
             return (
@@ -1519,6 +1549,7 @@
             const [lineId, setLineId] = useState(0);
             const [custom, setCustom] = useState('');
             const [photo, setPhoto] = useState(null);
+            const [photoState, setPhotoState] = useState('none'); // none | checking | ok | rejected | unchecked
             const [status, setStatus] = useState('idle'); // idle | sending | making | done
             const [error, setError] = useState('');
             const [wish, setWish] = useState(null);
@@ -1554,7 +1585,9 @@
                 // keeping the upper-middle part of the frame where the face usually is.
                 const url = URL.createObjectURL(f);
                 const img = new Image();
-                img.onload = () => {
+                setPhoto(null);
+                setPhotoState('checking');
+                img.onload = async () => {
                     const w = img.naturalWidth, h = img.naturalHeight;
                     const side = Math.min(w, h);
                     const sx = (w - side) / 2;
@@ -1565,10 +1598,21 @@
                     const ctx = c.getContext('2d');
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, sx, sy, side, side, 0, 0, out, out);
-                    setPhoto(c.toDataURL('image/jpeg', 0.9));
                     URL.revokeObjectURL(url);
+                    try {
+                        if (await bdayPhotoIsSafe(c)) {
+                            setPhoto(c.toDataURL('image/jpeg', 0.9));
+                            setPhotoState('ok');
+                        } else {
+                            setPhotoState('rejected');
+                        }
+                    } catch (err) {
+                        // If the checker can't load, don't use the photo; the card falls back to the initial
+                        console.error('Photo check failed', err);
+                        setPhotoState('unchecked');
+                    }
                 };
-                img.onerror = () => { URL.revokeObjectURL(url); setError('Could not read that photo. Try another one.'); };
+                img.onerror = () => { URL.revokeObjectURL(url); setPhotoState('none'); setError('Could not read that photo. Try another one.'); };
                 img.src = url;
                 e.target.value = '';
             };
@@ -1710,13 +1754,15 @@
                                 )}
                                 <div className="flex flex-wrap gap-3 items-center">
                                     <label className="cursor-pointer flex items-center" style={{ height: 48, borderRadius: 10, border: '1px dashed #ca8a04', padding: '0 18px', fontSize: 15 }}>
-                                        {photo ? 'Selfie added ✓' : 'Add your selfie (optional)'}
+                                        {photoState === 'checking' ? 'Checking photo...' : photo ? 'Selfie added ✓' : 'Add your selfie (optional)'}
                                         <input type="file" accept="image/*" onChange={onPhoto} className="hidden" />
                                     </label>
-                                    <button type="submit" disabled={status !== 'idle'} style={{ flex: '1 1 240px', height: 56, borderRadius: 12, border: 0, background: BDAY_GOLD, color: '#0a0a0a', fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 1, opacity: status === 'idle' ? 1 : 0.6 }}>
+                                    <button type="submit" disabled={status !== 'idle' || photoState === 'checking'} style={{ flex: '1 1 240px', height: 56, borderRadius: 12, border: 0, background: BDAY_GOLD, color: '#0a0a0a', fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: 1, opacity: status === 'idle' && photoState !== 'checking' ? 1 : 0.6 }}>
                                         {status === 'sending' ? 'ADDING YOUR WISH...' : 'PUT MY WISH IN THE BOOK'}
                                     </button>
                                 </div>
+                                {photoState === 'rejected' && <div className="text-sm" style={{ color: '#fca5a5' }}>That photo can't go on a birthday card for Thalaivar. Please pick another one, or skip the photo.</div>}
+                                {photoState === 'unchecked' && <div className="text-sm" style={{ color: '#fca5a5' }}>We couldn't check that photo, so your card will use your initial. Try again on a better connection if you want your selfie on it.</div>}
                                 {error && <div className="text-sm" style={{ color: '#fca5a5' }}>{error}</div>}
                                 <div className="text-xs" style={{ color: BDAY_GREY }}>
                                     Your name, city and wish appear on the public wall and in the printed and online book. Your photo is only used for your Status card and never leaves your phone. Custom wishes are reviewed before printing.
