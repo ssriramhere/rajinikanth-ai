@@ -1564,6 +1564,18 @@
             // Hand-picked wall for screenshots: rajinikanth.ai/?show=3,7,10 shows exactly those wishes (by number).
             // Without ?show the wall is the usual 8 newest.
             const [picked, setPicked] = useState(null);
+            // If fewer than 5 are picked, top the wall up to 8 with other recent wishes chosen at random (once, so it stays put for the screenshot)
+            const [pickedFill, setPickedFill] = useState(null);
+            useEffect(() => {
+                if (!picked || pickedFill || !stats.recent) return;
+                if (picked.length >= 5) { setPickedFill([]); return; }
+                const chosen = new Set(picked.map((w) => w.n));
+                const pool = stats.recent.filter((w) => w.text && !chosen.has(w.n));
+                if (!pool.length && stats.count === 0) return; // stats not loaded yet
+                for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+                setPickedFill(pool.slice(0, 8 - picked.length));
+            }, [picked, stats]);
+            const wallWishes = picked ? (pickedFill ? [...picked, ...pickedFill] : picked) : stats.recent.slice(0, 8);
             const formRef = useRef(null);
 
             const loadStats = async () => {
@@ -1805,11 +1817,11 @@
                             </div>
                         )}
 
-                        {(picked || stats.recent).length > 0 && (
+                        {wallWishes.length > 0 && (
                             <div className="w-full text-left" style={{ marginTop: 40 }}>
                                 <div className="text-sm tracking-widest" style={{ marginBottom: 12, color: BDAY_GREY }}>JUST ADDED TO THE BOOK</div>
                                 <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-                                    {(picked || stats.recent.slice(0, 8)).map((w) => (
+                                    {wallWishes.map((w) => (
                                         <div key={w.n} className="rounded-xl" style={{ padding: 16, background: '#1a1a1a', border: `1px solid ${BDAY_LINE}` }}>
                                             <div style={{ color: '#f5f5f5' }}>{w.text}</div>
                                             <div className="text-xs" style={{ marginTop: 8, color: BDAY_GREY }}>{w.name} · {w.city}</div>
