@@ -31,6 +31,7 @@
   .badge.approved { color: #86efac; border-color: #166534; }
   .badge.rejected { color: #fca5a5; border-color: #7f1d1d; }
   .badge.pending { color: #ffd700; border-color: #a16207; }
+  .card.auto { border-color: #a16207; }
   .note { font-size: 13px; color: #9ca3af; }
   .err { color: #fca5a5; font-size: 14px; }
   .login { max-width: 420px; margin: 15vh auto 0; display: flex; flex-direction: column; gap: 12px; padding: 0 20px; }
@@ -129,12 +130,12 @@
     };
     var cards = state.wishes.map(function (w) {
       var acts = [];
-      if (w.status !== 'approved') acts.push(el('button', { class: 'ok', onclick: function () { act(w.n, 'approve'); }, text: 'APPROVE' }));
+      if (w.status !== 'approved' || w.autoApproved) acts.push(el('button', { class: 'ok', onclick: function () { act(w.n, 'approve'); }, text: w.autoApproved ? 'LOOKS GOOD' : 'APPROVE' }));
       if (w.status !== 'rejected') acts.push(el('button', { class: 'no', onclick: function () { act(w.n, 'reject'); }, text: 'REJECT' }));
-      return el('div', { class: 'card' }, [
+      return el('div', { class: 'card' + (w.autoApproved ? ' auto' : '') }, [
         el('div', { class: 'meta' }, [
           el('span', { text: '#' + w.n + ' · ' + when(w.ts) }),
-          el('span', { class: 'badge ' + w.status, text: w.status === 'pending' ? 'Waiting' : w.status === 'approved' ? 'Approved' : 'Rejected' })
+          el('span', { class: 'badge ' + w.status, text: w.status === 'pending' ? 'Waiting' : w.status === 'approved' ? (w.autoApproved ? 'Auto-approved' : 'Approved') : 'Rejected' })
         ]),
         el('div', { class: 'text', text: '"' + w.text + '"' }),
         el('div', { class: 'who', text: w.name + ' · ' + w.city + (w.written ? ' · written by the fan' : ' · picked a ready-made line') }),
@@ -155,7 +156,7 @@
       el('div', { class: 'tabs' }, [tab('pending', 'Waiting for review'), tab('approved', 'Approved'), tab('rejected', 'Rejected'), tab('all', 'All wishes')]),
       state.error ? el('div', { class: 'err', text: state.error }) : null,
       cards.length ? el('div', { class: 'grid' }, cards) : el('div', { class: 'empty', text: 'Nothing here.' }),
-      el('div', { class: 'note', text: 'Approve puts the wish on the public wall and into the printed book. Reject keeps it out of both. You can change your mind from the Approved and Rejected tabs.' })
+      el('div', { class: 'note', text: 'Written wishes that pass the profanity filter go on the wall automatically and show here as Auto-approved (gold border) until you check them: Looks good marks them checked, Reject takes them off the wall and out of the printed book. You can change your mind from the Approved and Rejected tabs.' })
     ]));
   }
 

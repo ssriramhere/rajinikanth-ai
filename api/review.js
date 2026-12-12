@@ -29,6 +29,7 @@ const shape = (w) => ({
     text: w.text,
     ts: w.ts,
     status: statusOf(w),
+    autoApproved: !!w.autoApproved && statusOf(w) === 'approved',
     written: !WISH_LINES.includes(w.text)
 });
 
@@ -85,6 +86,7 @@ export default async function handler(req, res) {
             if (action === 'approve') {
                 w.review = false;
                 w.rejected = false;
+                w.autoApproved = false;
                 w.approvedAt = new Date().toISOString();
                 await kv.set(key, w);
                 await kv.lpush(`${PREFIX}:recent`, num);

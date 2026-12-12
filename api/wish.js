@@ -146,22 +146,24 @@ export default async function handler(req, res) {
             if (!name || !city) return res.status(400).json({ success: false, error: 'Please add your name and city.' });
 
             let text;
-            let review = false;
+            let review = false; // stays false: written wishes that pass the filter now go straight to the wall
+            let written = false;
             if (Number.isInteger(lineId) && lineId >= 0 && lineId < WISH_LINES.length) {
                 text = WISH_LINES[lineId];
             } else {
                 if (custom.length < 3) return res.status(400).json({ success: false, error: 'Please write your wish.' });
                 text = custom;
-                review = true;
+                written = true;
             }
-            if (isBlocked(name) || isBlocked(city) || (review && isBlocked(text))) {
+            if (isBlocked(name) || isBlocked(city) || (written && isBlocked(text))) {
                 return res.status(400).json({ success: false, error: 'Please keep it clean — this book goes to Thalaivar!' });
             }
 
             const n = await kv.incr(`${PREFIX}:count`);
             const base = [slugify(name), slugify(city)].filter(Boolean).join('-');
             const slug = base ? `${base}-${n}` : String(n);
-            const wish = { n, name, city, text, review, slug, ts: new Date().toISOString() };
+            // Written wishes that pass the filter are auto-approved; the review page marks them so they can be checked later
+            const wish = { n, name, city, text, review, autoApproved: written, slug, ts: new Date().toISOString() };
 
             await kv.set(`${PREFIX}:w:${n}`, wish);
             await kv.zincrby(`${PREFIX}:cities`, 1, city);
