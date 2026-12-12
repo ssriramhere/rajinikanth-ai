@@ -16,8 +16,8 @@ import { kv } from '@vercel/kv';
  *   wish:rl:{ip}               per-IP rate limit counter (1 hour)
  */
 
-// The book closes 13 Dec 2026, 6:00 AM IST
-export const BOOK_CLOSES_AT = Date.parse('2026-12-13T00:30:00Z');
+// The book closes at the end of 13 Dec 2026 IST (midnight IST = 18:30 UTC); extended from 6 AM IST for fans abroad
+export const BOOK_CLOSES_AT = Date.parse('2026-12-13T18:30:00Z');
 
 export const WISH_LINES = [
     'Still the one and only Superstar. Happy birthday Thalaiva!',
