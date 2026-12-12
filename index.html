@@ -1454,6 +1454,7 @@
         // =============================================
         const BDAY_CLOSES_AT = Date.parse('2026-12-13T18:30:00Z'); // end of 13 Dec 2026 IST (extended from 6 AM IST for fans abroad)
         const BDAY_SHOW_COUNT_FROM = 1000; // below this, the page talks about "early wishers" instead of a raw total
+        const BDAY_SHOW_NUMBERS = false; // master switch: when false, no counts or wish numbers appear anywhere
         const BDAY_LINES = [
             'Still the one and only Superstar. Happy birthday Thalaiva!',
             'Style-u, mass-u, 76 years young!',
@@ -1533,7 +1534,7 @@
                         <div>
                             <div style={{ fontSize: 30, letterSpacing: 5, color: BDAY_GREY }}>IN THE 76TH BIRTHDAY BOOK</div>
                             <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 78, color: BDAY_GOLD, lineHeight: 1, marginTop: 12 }}>
-                                {early ? 'EARLY WISHER' : 'WISH'} #{wish.n.toLocaleString('en-IN')}
+                                {BDAY_SHOW_NUMBERS ? `${early ? 'EARLY WISHER' : 'WISH'} #${wish.n.toLocaleString('en-IN')}` : 'EARLY WISHER'}
                             </div>
                             <div style={{ fontSize: 34, color: BDAY_GREY, marginTop: 8 }}>from {wish.city}</div>
                         </div>
@@ -1662,7 +1663,7 @@
 
             const wishLink = wish ? `https://rajinikanth.ai/w/${wish.slug}` : 'https://rajinikanth.ai';
             const shareText = wish
-                ? `I just put my birthday wish for Thalaivar in the 76th Birthday Book (wish #${wish.n}). It gets printed and sent to him. Add yours before 13 Dec: ${wishLink} #HBDSuperstarRajinikanth`
+                ? `I just put my birthday wish for Thalaivar in the 76th Birthday Book. It gets printed and sent to him. Add yours before 13 Dec: ${wishLink} #HBDSuperstarRajinikanth`
                 : '';
 
             const shareCard = async () => {
@@ -1677,7 +1678,7 @@
                 a.href = cardUrl; a.download = 'thalaivar-76-wish.jpg'; a.click();
             };
 
-            const showCount = stats.count >= BDAY_SHOW_COUNT_FROM;
+            const showCount = BDAY_SHOW_NUMBERS && stats.count >= BDAY_SHOW_COUNT_FROM;
             const chip = (active) => ({
                 minHeight: 44, borderRadius: 999, padding: '0 16px', fontSize: 14, cursor: 'pointer',
                 background: active ? BDAY_GOLD : 'transparent', color: active ? '#0a0a0a' : '#f5f5f5',
@@ -1781,7 +1782,7 @@
                                         YOU'RE IN THE BOOK, {wish.name.toUpperCase()}!
                                     </div>
                                     <div style={{ color: '#d1d5db' }}>
-                                        {wish.n < BDAY_SHOW_COUNT_FROM ? `Early wisher #${wish.n}.` : `Wish #${wish.n.toLocaleString('en-IN')}.`} Post your card to your Status and get your friends in too.
+                                        {!BDAY_SHOW_NUMBERS ? "You're one of the early wishers." : wish.n < BDAY_SHOW_COUNT_FROM ? `Early wisher #${wish.n}.` : `Wish #${wish.n.toLocaleString('en-IN')}.`} Post your card to your Status and get your friends in too.
                                     </div>
                                     <button onClick={shareCard} disabled={!cardUrl} style={{ height: 52, borderRadius: 12, border: 0, background: BDAY_GOLD, color: '#0a0a0a', fontFamily: "'Bebas Neue', sans-serif", fontSize: 24 }}>
                                         SHARE MY STATUS CARD
