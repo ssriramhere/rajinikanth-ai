@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Birthday Book · Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; color: #f5f5f5; font-family: 'Playfair Display', serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; display: flex; flex-direction: column; gap: 20px; }
+  .head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .title { font-family: 'Bebas Neue', sans-serif; font-size: 40px; color: #ffd700; line-height: 1; }
+  .sub { font-size: 14px; color: #9ca3af; margin-top: 4px; }
+  button { font-family: inherit; cursor: pointer; }
+  .ghost { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #374151; background: transparent; color: #f5f5f5; font-size: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #374151; background: transparent; color: #f5f5f5; font-size: 14px; }
+  .tab.on { background: #ffd700; border-color: #ffd700; color: #0a0a0a; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .card { background: #1a1a1a; border: 1px solid #374151; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .meta { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #9ca3af; }
+  .text { font-size: 18px; line-height: 1.45; word-break: break-word; }
+  .who { font-size: 14px; color: #d1d5db; }
+  .acts { display: flex; gap: 8px; margin-top: 4px; }
+  .ok, .no { flex: 1; min-height: 44px; border-radius: 10px; font-family: 'Bebas Neue', sans-serif; font-size: 20px; }
+  .ok { border: 0; background: #ffd700; color: #0a0a0a; }
+  .no { border: 1px solid #7f1d1d; background: transparent; color: #fca5a5; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid #374151; }
+  .badge.approved { color: #86efac; border-color: #166534; }
+  .badge.rejected { color: #fca5a5; border-color: #7f1d1d; }
+  .badge.pending { color: #ffd700; border-color: #a16207; }
+  .note { font-size: 13px; color: #9ca3af; }
+  .err { color: #fca5a5; font-size: 14px; }
+  .login { max-width: 420px; margin: 15vh auto 0; display: flex; flex-direction: column; gap: 12px; padding: 0 20px; }
+  .login input { height: 48px; border-radius: 10px; border: 1px solid #374151; background: #0a0a0a; color: #f5f5f5; padding: 0 14px; font-size: 16px; }
+  .login button { height: 48px; border-radius: 10px; border: 0; background: #ffd700; color: #0a0a0a; font-family: 'Bebas Neue', sans-serif; font-size: 22px; }
+  .empty { color: #9ca3af; padding: 24px 0; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  var KEY = 'bday-review-password';
+  var state = { status: 'pending', counts: null, wishes: [], error: '' };
+  var app = document.getElementById('app');
+
+  function pw() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function setPw(v) { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} }
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'onclick') e.onclick = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  function api(method, query, body) {
+    return fetch('/api/review' + (query || ''), {
+      method: method,
+      headers: { 'Content-Type': 'application/json', 'x-review-password': pw() },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) { return r.json().then(function (d) { d.httpStatus = r.status; return d; }); });
+  }
+
+  function load() {
+    state.error = '';
+    return api('GET', '?status=' + state.status).then(function (d) {
+      if (d.httpStatus === 401) { setPw(''); state.error = 'Wrong password.'; return renderLogin(); }
+      if (!d.success) { state.error = d.error || 'Could not load wishes.'; return render(); }
+      state.counts = d.counts; state.wishes = d.wishes; render();
+    }).catch(function () { state.error = 'Network problem. Try again.'; render(); });
+  }
+
+  function act(n, action) {
+    api('POST', '', { n: n, action: action }).then(function (d) {
+      if (!d.success) { state.error = d.error || 'That did not work.'; return render(); }
+      load();
+    });
+  }
+
+  function csv() {
+    api('GET', '?status=all').then(function (d) {
+      if (!d.success) return;
+      var rows = [['number', 'name', 'city', 'wish', 'status', 'written_by_fan', 'time_utc']];
+      d.wishes.slice().reverse().forEach(function (w) {
+        rows.push([w.n, w.name, w.city, w.text, w.status, w.written ? 'yes' : 'no', w.ts]);
+      });
+      var text = rows.map(function (r) {
+        return r.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+      }).join('\n');
+      var blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'birthday-book-wishes.csv'; a.click();
+    });
+  }
+
+  function when(ts) {
+    try { return new Date(ts).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST'; }
+    catch (e) { return ts; }
+  }
+
+  function renderLogin() {
+    app.innerHTML = '';
+    var input = el('input', { type: 'password', placeholder: 'Review password', autocomplete: 'current-password' });
+    var go = function () { setPw(input.value.trim()); load(); };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    app.appendChild(el('div', { class: 'login' }, [
+      el('div', { class: 'title', text: 'BIRTHDAY BOOK · REVIEW' }),
+      el('label', { class: 'sub', text: 'Enter the review password set in Vercel.' }),
+      input,
+      el('button', { onclick: go, text: 'OPEN' }),
+      state.error ? el('div', { class: 'err', text: state.error }) : null
+    ]));
+    input.focus();
+  }
+
+  function render() {
+    app.innerHTML = '';
+    var c = state.counts || { pending: 0, approved: 0, rejected: 0, all: 0 };
+    var tab = function (s, label) {
+      return el('button', { class: 'tab' + (state.status === s ? ' on' : ''), onclick: function () { state.status = s; load(); }, text: label + ' · ' + c[s] });
+    };
+    var cards = state.wishes.map(function (w) {
+      var acts = [];
+      if (w.status !== 'approved') acts.push(el('button', { class: 'ok', onclick: function () { act(w.n, 'approve'); }, text: 'APPROVE' }));
+      if (w.status !== 'rejected') acts.push(el('button', { class: 'no', onclick: function () { act(w.n, 'reject'); }, text: 'REJECT' }));
+      return el('div', { class: 'card' }, [
+        el('div', { class: 'meta' }, [
+          el('span', { text: '#' + w.n + ' · ' + when(w.ts) }),
+          el('span', { class: 'badge ' + w.status, text: w.status === 'pending' ? 'Waiting' : w.status === 'approved' ? 'Approved' : 'Rejected' })
+        ]),
+        el('div', { class: 'text', text: '"' + w.text + '"' }),
+        el('div', { class: 'who', text: w.name + ' · ' + w.city + (w.written ? ' · written by the fan' : ' · picked a ready-made line') }),
+        el('div', { class: 'acts' }, acts)
+      ]);
+    });
+    app.appendChild(el('div', { class: 'wrap' }, [
+      el('div', { class: 'head' }, [
+        el('div', {}, [
+          el('div', { class: 'title', text: 'BIRTHDAY BOOK · REVIEW' }),
+          el('div', { class: 'sub', text: 'Private page. Only opens with your review password.' })
+        ]),
+        el('div', { class: 'tabs' }, [
+          el('button', { class: 'ghost', onclick: csv, text: 'Download all wishes (CSV)' }),
+          el('button', { class: 'ghost', onclick: function () { setPw(''); renderLogin(); }, text: 'Lock' })
+        ])
+      ]),
+      el('div', { class: 'tabs' }, [tab('pending', 'Waiting for review'), tab('approved', 'Approved'), tab('rejected', 'Rejected'), tab('all', 'All wishes')]),
+      state.error ? el('div', { class: 'err', text: state.error }) : null,
+      cards.length ? el('div', { class: 'grid' }, cards) : el('div', { class: 'empty', text: 'Nothing here.' }),
+      el('div', { class: 'note', text: 'Approve puts the wish on the public wall and into the printed book. Reject keeps it out of both. You can change your mind from the Approved and Rejected tabs.' })
+    ]));
+  }
+
+  pw() ? load() : renderLogin();
+})();
+</script>
+</body>
+</html>

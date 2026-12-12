@@ -79,7 +79,7 @@ const publicWish = (w) => w && ({
     n: w.n,
     name: w.name,
     city: w.city,
-    text: w.review ? null : w.text,
+    text: (w.review || w.rejected) ? null : w.text,
     slug: w.slug,
     ts: w.ts
 });

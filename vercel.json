@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/review",
+      "destination": "/review.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
