@@ -1561,6 +1561,9 @@
             const [cardFile, setCardFile] = useState(null);
             const [stats, setStats] = useState({ count: 0, recent: [], cities: [], open: Date.now() < BDAY_CLOSES_AT });
             const [referral, setReferral] = useState(null);
+            // Hand-picked wall for screenshots: rajinikanth.ai/?show=3,7,10 shows exactly those wishes (by number).
+            // Without ?show the wall is the usual 8 newest.
+            const [picked, setPicked] = useState(null);
             const formRef = useRef(null);
 
             const loadStats = async () => {
@@ -1574,6 +1577,12 @@
             useEffect(() => {
                 loadStats();
                 const t = setInterval(loadStats, 30000);
+                const show = new URLSearchParams(window.location.search).get('show');
+                if (show) {
+                    const nums = [...new Set(show.split(/[^0-9]+/).filter(Boolean).map(Number))].slice(0, 24);
+                    Promise.all(nums.map((x) => fetch(`/api/wish?n=${x}`).then((r) => r.json()).catch(() => null)))
+                        .then((rows) => setPicked(rows.filter((d) => d && d.success && d.wish && d.wish.text).map((d) => d.wish)));
+                }
                 const n = bdayWishNumberFromPath();
                 if (n) {
                     fetch(`/api/wish?n=${n}`).then((r) => r.json()).then((d) => { if (d.success) setReferral(d.wish); }).catch(() => {});
@@ -1796,11 +1805,11 @@
                             </div>
                         )}
 
-                        {stats.recent.length > 0 && (
+                        {(picked || stats.recent).length > 0 && (
                             <div className="w-full text-left" style={{ marginTop: 40 }}>
                                 <div className="text-sm tracking-widest" style={{ marginBottom: 12, color: BDAY_GREY }}>JUST ADDED TO THE BOOK</div>
                                 <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-                                    {stats.recent.slice(0, 8).map((w) => (
+                                    {(picked || stats.recent.slice(0, 8)).map((w) => (
                                         <div key={w.n} className="rounded-xl" style={{ padding: 16, background: '#1a1a1a', border: `1px solid ${BDAY_LINE}` }}>
                                             <div style={{ color: '#f5f5f5' }}>{w.text}</div>
                                             <div className="text-xs" style={{ marginTop: 8, color: BDAY_GREY }}>{w.name} · {w.city}</div>
